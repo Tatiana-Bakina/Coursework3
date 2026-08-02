@@ -1,4 +1,5 @@
 from src.db_utils import get_connection
+from typing import List, Tuple, Optional
 
 
 class DBManager:
@@ -7,7 +8,7 @@ class DBManager:
     def __init__(self):
         self.conn = get_connection()
 
-    def get_companies_and_vacancies_count(self):
+    def get_companies_and_vacancies_count(self) -> List[Tuple[str, int]]:
         """Возвращает список всех компаний и количество вакансий у каждой."""
         with self.conn.cursor() as cur:
             cur.execute("""
@@ -19,7 +20,9 @@ class DBManager:
             """)
             return cur.fetchall()
 
-    def get_all_vacancies(self):
+    def get_all_vacancies(
+        self,
+    ) -> List[Tuple[str, str, Optional[int], Optional[int], Optional[str], str]]:
         """Возвращает список всех вакансий с названием компании, названием вакансии, зарплатой и ссылкой."""
         with self.conn.cursor() as cur:
             cur.execute("""
@@ -30,7 +33,7 @@ class DBManager:
             """)
             return cur.fetchall()
 
-    def get_avg_salary(self):
+    def get_avg_salary(self) -> Optional[float]:
         """Возвращает среднюю зарплату по вакансиям."""
         with self.conn.cursor() as cur:
             cur.execute("""
@@ -40,7 +43,9 @@ class DBManager:
             """)
             return cur.fetchone()[0]
 
-    def get_vacancies_with_higher_salary(self):
+    def get_vacancies_with_higher_salary(
+        self,
+    ) -> List[Tuple[str, str, Optional[int], Optional[int], Optional[str], str]]:
         """Возвращает список вакансий с зарплатой выше средней."""
         avg = self.get_avg_salary()
         with self.conn.cursor() as cur:
@@ -56,7 +61,9 @@ class DBManager:
             )
             return cur.fetchall()
 
-    def get_vacancies_with_keyword(self, keyword: str):
+    def get_vacancies_with_keyword(
+        self, keyword: str
+    ) -> List[Tuple[str, str, Optional[int], Optional[int], Optional[str], str]]:
         """Возвращает список вакансий, в названии которых содержится ключевое слово."""
         with self.conn.cursor() as cur:
             cur.execute(
